@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\DokumenKontrak;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\Process\Process;
 use App\Services\KontrakExtractor;
+use App\Services\OcrApiService;
 
 class DokumenKontrakController extends Controller
 {
@@ -33,29 +33,17 @@ class DokumenKontrakController extends Controller
 
         $absPath = Storage::disk('public')->path($path);
 
-        $python = 'C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe';
+        $json = app(OcrApiService::class)->scan($absPath);
 
-        $process = new Process([
-            $python,
-            base_path('python/ocr.py'),
-            $absPath
-        ]);
-
-        $process->setTimeout(300);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
+        if (!$json || empty($json['ok'])) {
             $dok->update([
                 'status' => 'failed',
-                'error_message' => $process->getErrorOutput() ?: 'OCR gagal',
+                'error_message' => $json['error'] ?? 'OCR API gagal',
             ]);
-
+        
             return redirect()->route('pelanggan.index')
-                ->with('error', 'Upload berhasil, tapi OCR gagal: ' . $dok->error_message);
+                ->with('error', 'Upload berhasil, tapi OCR gagal: ' . ($json['error'] ?? 'OCR API gagal'));
         }
-
-        $out = trim($process->getOutput());
-        $json = json_decode($out, true);
 
         if (!$json || empty($json['ok'])) {
             $dok->update([
