@@ -31,7 +31,7 @@
           <input type="file" name="dokumen" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
 
           <small class="text-danger d-block mt-2">
-            *Unggah file dengan format PDF Maks 10MB.
+            *Unggah file dengan format PDF Maks 5MB.
           </small>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
